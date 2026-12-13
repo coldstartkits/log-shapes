@@ -2,8 +2,10 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 
@@ -171,6 +173,85 @@ class Command(ShapeCase):
         code, out, _ = self.run_tool("--help")
         self.assertEqual(code, 0)
         self.assertIn("log-shapes", out)
+
+
+TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "log_shapes.py")
+
+
+def stamp(index):
+    return "2026-12-13T19:%02d:%02d.%03dZ" % (index % 60, (index * 7) % 60, index % 1000)
+
+
+def session(index):
+    return "%016x" % ((index * 2654435761) % (1 << 64))
+
+
+class TheHeadlineRun(unittest.TestCase):
+    """The README's first screen: 300,000 lines, ten shapes, a few seconds.
+
+    The output block in the README is a real run on a generated log, but no
+    test produced a log anywhere near that size, so nothing in the suite would
+    have noticed if the shape count drifted or the run started taking minutes.
+    This writes a log with the same ten kinds of line in the same proportions
+    and runs the tool on it as a command, then compares the table with the one
+    the README prints.
+    """
+
+    KINDS = [
+        (47866, "<ts> INFO POST /api/v1/orders <n> <n>ms",
+         lambda i: "%s INFO POST /api/v1/orders %d %dms" % (stamp(i), i, i % 900 + 1)),
+        (46660, "<ts> INFO GET /health/<n> <n> <n>ms user=u-<n>",
+         lambda i: "%s INFO GET /health/%d %d %dms user=u-%d"
+                   % (stamp(i), i % 5, 200, i % 40 + 1, i)),
+        (46575, "<ts> INFO GET /api/v1/orders/<n> <n> <n>ms user=u-<n>",
+         lambda i: "%s INFO GET /api/v1/orders/%d %d %dms user=u-%d"
+                   % (stamp(i), i, 200, i % 90 + 1, i * 3)),
+        (46464, "<ts> INFO GET /api/v1/users/<n> <n> <n>ms user=u-<n>",
+         lambda i: "%s INFO GET /api/v1/users/%d %d %dms user=u-%d"
+                   % (stamp(i), i % 5000, 200, i % 70 + 1, i * 7)),
+        (46089, "<ts> INFO GET /api/v1/items/<n> <n> <n>ms user=u-<n>",
+         lambda i: "%s INFO GET /api/v1/items/%d %d %dms user=u-%d"
+                   % (stamp(i), i % 900, 200, i % 60 + 1, i * 11)),
+        (30173, "<ts> WARN slow query on orders took <n>ms",
+         lambda i: "%s WARN slow query on orders took %dms" % (stamp(i), 1000 + i % 4000)),
+        (24188, "<ts> ERROR upstream <ip> timed out after <n>s",
+         lambda i: "%s ERROR upstream 10.%d.%d.%d timed out after %ds"
+                   % (stamp(i), i % 256, (i * 3) % 256, (i * 7) % 256, 30 + i % 30)),
+        (4534, "<ts> DEBUG cache key=session:<hex> hit=false",
+         lambda i: "%s DEBUG cache key=session:%s hit=false" % (stamp(i), session(i))),
+        (4436, "<ts> DEBUG cache key=session:<hex> hit=true",
+         lambda i: "%s DEBUG cache key=session:%s hit=true" % (stamp(i), session(i + 7))),
+        (3015, "<ts> CRIT shutting down worker <n>",
+         lambda i: "%s CRIT shutting down worker %d" % (stamp(i), i % 8)),
+    ]
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_the_readme_table_on_a_real_run(self):
+        path = os.path.join(self.tmp, "app.log")
+        with open(path, "w", encoding="utf-8") as handle:
+            for count, _, make in self.KINDS:
+                for index in range(count):
+                    handle.write(make(index) + "\n")
+
+        started = time.monotonic()
+        done = subprocess.run([sys.executable, TOOL, path, "--json"],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        elapsed = time.monotonic() - started
+
+        self.assertEqual(done.returncode, 0, done.stderr)
+        payload = json.loads(done.stdout)
+        self.assertEqual(payload["lines"], 300000)
+        self.assertEqual(payload["shapes"], 10)
+        got = {row["shape"]: row["count"] for row in payload["rows"]}
+        self.assertEqual(got, {shape: count for count, shape, _ in self.KINDS})
+
+        # The README says 3.2 seconds for this run on a laptop. This machine is
+        # not that one, so the bound is loose; what it guards is seconds rather
+        # than minutes, which is the part a reader would rely on.
+        self.assertLess(elapsed, 30.0, "300,000 lines took %.1fs" % elapsed)
 
 
 if __name__ == "__main__":
