@@ -62,7 +62,7 @@ This is the whole tool, not a sample of one. There is nothing to buy, no account
 python3 -m unittest discover -s tests
 ```
 
-24 tests. One of them writes a 300,000 line log and runs the tool on it as a command, which is the size of run the first screen promises. The rest cover each replacement rule, the unit that has to survive (`67ms` and `67` stay different shapes), a version number keeping its prefix, whitespace collapsing, blank lines being skipped, several files merged, ordering by count, `--limit` and `--min-count`, stdin, `--examples`, and every exit code.
+26 tests. One of them writes a 300,000 line log and runs the tool on it as a command, which is the size of run the first screen promises. The rest cover each replacement rule, the unit that has to survive (`67ms` and `67` stay different shapes), a version number keeping its prefix, whitespace collapsing, blank lines being skipped, several files merged, ordering by count, `--limit` and `--min-count`, stdin, `--examples`, and every exit code.
 
 Requires Python 3.8 or newer. No dependencies, no build step.
 

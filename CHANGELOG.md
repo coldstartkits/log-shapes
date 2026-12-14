@@ -32,3 +32,13 @@ Changed:
 - No other claim changed: the 300,000 lines and the ten shapes are still checked count by count.
 
 24 tests, unchanged.
+
+## v1.0.4 - 2026-12-14
+
+"No dependencies" is now checked rather than stated.
+
+Added:
+
+- Two tests: the repository holds exactly one Python file, and every import in it is in the standard library. A third-party import would only have shown up when someone ran the tool on a machine without that package. The import check skips itself on Python before 3.10, where `sys.stdlib_module_names` does not exist, and CI runs 3.12 as well.
+
+- 26 tests, up from 24.
