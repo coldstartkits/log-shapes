@@ -10,3 +10,13 @@ Added:
 - It also bounds the run at 30 seconds. The README says 3.2 seconds on a laptop, and this guards the part a reader relies on, which is that it is seconds and not minutes.
 
 - 23 tests, up from 22.
+
+## v1.0.2 - 2026-12-14
+
+The number of tests on the tests line is now checked.
+
+Added:
+
+- A test that reads the count out of README.md and compares it with the number of tests the suite actually runs. Writing the number down and never checking it is how a page ends up claiming a count the suite has left behind; adding a test now fails until the README says the new number. Teeth checked by adding a throwaway test and watching it fail.
+
+- 24 tests, up from 23.
