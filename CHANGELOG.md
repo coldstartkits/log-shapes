@@ -20,3 +20,15 @@ Added:
 - A test that reads the count out of README.md and compares it with the number of tests the suite actually runs. Writing the number down and never checking it is how a page ends up claiming a count the suite has left behind; adding a test now fails until the README says the new number. Teeth checked by adding a throwaway test and watching it fail.
 
 - 24 tests, up from 23.
+
+## v1.0.3 - 2026-12-14
+
+The timing line says what the test can keep true.
+
+Changed:
+
+- The first screen said "3.2 seconds", measured once on one laptop. A test on another machine cannot keep a figure like that true, so the page now says "a few seconds" and the test's bound is fifteen rather than thirty, which is what backs the sentence.
+
+- No other claim changed: the 300,000 lines and the ten shapes are still checked count by count.
+
+24 tests, unchanged.

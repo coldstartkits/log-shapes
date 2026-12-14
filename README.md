@@ -25,7 +25,7 @@ log-shapes: 300,000 lines, 10 shapes
    3,015  <ts> CRIT shutting down worker <n>
 ```
 
-That output is a real run on a generated 21 MB log: 300,000 lines, 3.2 seconds, ten shapes. The test suite builds a log of that size from the same ten kinds of line and checks the table above, count by count, so a change that splits one shape into two is a failing test rather than a README that quietly stops being true. It reads from stdin when no file is given, so `tail -n 5000 app.log | python3 log_shapes.py` works too.
+That output is a real run on a generated 21 MB log: 300,000 lines, ten shapes, a few seconds. The test suite builds a log of that size from the same ten kinds of line and checks the table above, count by count, so a change that splits one shape into two is a failing test rather than a README that quietly stops being true. It reads from stdin when no file is given, so `tail -n 5000 app.log | python3 log_shapes.py` works too.
 
 Exit codes: `0` the report was printed, `2` a file could not be read. `--limit N` (default 20), `--min-count N` to hide the rare ones, `--examples` to print one raw line under each shape, `--json` for machines.
 

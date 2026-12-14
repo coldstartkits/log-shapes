@@ -249,10 +249,10 @@ class TheHeadlineRun(unittest.TestCase):
         got = {row["shape"]: row["count"] for row in payload["rows"]}
         self.assertEqual(got, {shape: count for count, shape, _ in self.KINDS})
 
-        # The README says 3.2 seconds for this run on a laptop. This machine is
-        # not that one, so the bound is loose; what it guards is seconds rather
-        # than minutes, which is the part a reader would rely on.
-        self.assertLess(elapsed, 30.0, "300,000 lines took %.1fs" % elapsed)
+        # The README says a few seconds. A precise figure measured on one laptop
+        # is not something a test on another machine can keep true, so the bound
+        # is what backs the sentence.
+        self.assertLess(elapsed, 15.0, "300,000 lines took %.1fs" % elapsed)
 
 
 def count_tests(suite):
